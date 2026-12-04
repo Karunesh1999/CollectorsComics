@@ -7,6 +7,7 @@ import ComicDetailsPage from './pages/ComicDetailsPage';
 import WatchlistPage from './pages/WatchlistPage';
 import ProfilePage from './pages/ProfilePage';
 import AuctionDetailPage from './pages/AuctionDetailPage';
+import OrdersPage from './pages/OrdersPage';
 
 export default function App() {
   return (
@@ -20,7 +21,8 @@ export default function App() {
         <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<HomePage />} />
         <Route path="/auctions" element={<AuctionsPage />} />
-<Route path="/auctions/:auctionId" element={<AuctionDetailPage />} /> 
+        <Route path="/auctions/:auctionId" element={<AuctionDetailPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
       </Route>
     </Routes>
   );

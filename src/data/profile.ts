@@ -9,7 +9,7 @@ export const MENU_GROUPS: MenuGroup[] = [
   {
     title: 'Buying & Bidding',
     items: [
-      { label: 'My Orders', icon: 'inventory_2', to: '#my-orders' },
+      { label: 'My Orders', icon: 'inventory_2', to: '/orders' },
       { label: 'My Bids', icon: 'gavel', to: '/auctions' },
       { label: 'My Watchlist', icon: 'bookmark_border', to: '/watchlist' },
     ],

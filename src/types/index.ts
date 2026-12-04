@@ -65,3 +65,32 @@ export interface MenuGroup {
   title: string;
   items: MenuItem[];
 }
+
+export type OrderStatus =
+  | 'confirmed'
+  | 'packed'
+  | 'shipped'
+  | 'out_for_delivery'
+  | 'delivered';
+
+export interface TrackingStep {
+  label: string;
+  date: string;
+  completed: boolean;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  comicTitle: string;
+  grade: string;
+  image: string;
+  price: number;
+  orderDate: string;
+  estimatedDelivery?: string;
+  deliveredDate?: string;
+  status: OrderStatus;
+  carrier: string;
+  trackingNumber: string;
+  trackingSteps: TrackingStep[];
+}
