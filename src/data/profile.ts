@@ -17,17 +17,17 @@ export const MENU_GROUPS: MenuGroup[] = [
   {
     title: 'Seller & Consignment',
     items: [
-      { label: 'My Shop', icon: 'store', to: '#my-shop' },
-      { label: 'My Listings', icon: 'collections_bookmark', to: '#my-listings' },
-      { label: 'Consignments', icon: 'verified', to: '#consignments', badge: 'Start' },
+      { label: 'My Shop', icon: 'store', to: '/shop' },
+      { label: 'My Listings', icon: 'collections_bookmark', to: '/listings' },
+      { label: 'Consignments', icon: 'verified', to: '/consignments', badge: 'Start' },
     ],
   },
   {
     title: 'Account & Support',
     items: [
-      { label: 'Notifications', icon: 'notifications_none', to: '#notifications' },
-      { label: 'Help & Support', icon: 'help_outline', to: '#help' },
-      { label: 'Settings', icon: 'tune', to: '#settings' },
+      { label: 'Notifications', icon: 'notifications_none', to: '/notifications' },
+      { label: 'Help & Support', icon: 'help_outline', to: '/support' },
+      { label: 'Settings', icon: 'tune', to: '/settings' },
     ],
   },
 ];

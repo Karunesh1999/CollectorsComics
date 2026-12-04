@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 
-type Tone = 'primary' | 'neutral' | 'warning' | 'success';
+type Tone = 'primary' | 'neutral' | 'warning' | 'success' | 'error';
 
 const TONES: Record<Tone, string> = {
   primary: 'bg-secondary text-on-secondary',
   neutral: 'bg-surface-container text-on-surface',
   warning: 'bg-warning-container text-on-warning-container',
   success: 'bg-success-container text-on-success-container',
+  error: 'bg-error-container text-on-error-container',
 };
 
 interface BadgeProps {
