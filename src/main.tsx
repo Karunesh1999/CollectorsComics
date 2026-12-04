@@ -5,15 +5,18 @@ import App from './App';
 import { WatchlistProvider } from './context/WatchlistContext';
 import './index.css';
 import DesktopDeviceFrame from './components/layout/DesktopDeviceFrame';
+import { OrdersProvider } from './context/OrdersContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-    <DesktopDeviceFrame>
-      <WatchlistProvider>
-        <App />
-      </WatchlistProvider>
-    </DesktopDeviceFrame>
+      <DesktopDeviceFrame>
+        <WatchlistProvider>
+          <OrdersProvider>
+            <App />
+          </OrdersProvider>
+        </WatchlistProvider>
+      </DesktopDeviceFrame>
     </BrowserRouter>
   </StrictMode>,
 );

@@ -9,6 +9,10 @@ import { getComic } from '../data/comics';
 import { IMAGES } from '../data/images';
 import { useWatchlist } from '../context/WatchlistContext';
 import { ERA_LABELS, formatPrice, gradeTone } from '../utils/format';
+import { useOrders } from '../context/OrdersContext';
+
+
+
 
 const secondaryBtn =
   'py-gutter-md px-gutter-md rounded-md bg-surface-card border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change';
@@ -22,6 +26,7 @@ const PAYMENT_METHODS = [
 ] as const;
 
 export default function ComicDetailsPage() {
+  const { addOrder } = useOrders();
   const { id } = useParams();
   const navigate = useNavigate();
   const comic = getComic(id);
@@ -74,7 +79,47 @@ export default function ComicDetailsPage() {
   };
 
   const handleConfirmOrder = () => {
-    const randomId = `CC-${Math.floor(100000 + Math.random() * 900000)}`;
+    const randomId = `CC-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const now = new Date();
+    const todayStr = now.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const timeStr = now.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const estDate = new Date(now);
+    estDate.setDate(estDate.getDate() + 4);
+    const estStr = estDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    addOrder({
+      id: `ord-${Date.now()}`,
+      orderNumber: randomId,
+      comicTitle: `${comic.title} ${comic.issue}`,
+      grade: comic.grade,
+      image: comic.image,
+      price: totalAmount,
+      orderDate: todayStr,
+      estimatedDelivery: estStr,
+      status: 'confirmed',
+      carrier: 'FedEx Priority',
+      trackingNumber: `FX${Math.floor(1000000000 + Math.random() * 9000000000)}`,
+      trackingSteps: [
+        { label: 'Order Confirmed', date: `${todayStr}, ${timeStr}`, completed: true },
+        { label: 'Slab Packed & Insured', date: 'In Progress', completed: false },
+        { label: 'Shipped via FedEx', date: 'Pending', completed: false },
+        { label: 'Out for Delivery', date: 'Pending', completed: false },
+        { label: 'Delivered', date: `Expected ${estStr}`, completed: false },
+      ],
+    });
+
     setOrderId(randomId);
     setOrderConfirmed(true);
   };
@@ -124,9 +169,8 @@ export default function ComicDetailsPage() {
                 type="button"
                 aria-label={['Front cover', 'Slab label view', 'Back cover view'][i]}
                 onClick={() => setSelected(i)}
-                className={`w-14 aspect-[2/3] rounded-sm overflow-hidden bg-surface-card ${
-                  i === selected ? 'border-2 border-primary' : 'border border-outline-variant opacity-75 hover:opacity-100'
-                }`}
+                className={`w-14 aspect-[2/3] rounded-sm overflow-hidden bg-surface-card ${i === selected ? 'border-2 border-primary' : 'border border-outline-variant opacity-75 hover:opacity-100'
+                  }`}
               >
                 <img src={src} alt="" className="w-full h-full object-cover" />
               </button>
@@ -271,11 +315,10 @@ export default function ComicDetailsPage() {
                         key={method.id}
                         type="button"
                         onClick={() => setPaymentType(method.id)}
-                        className={`w-full p-gutter-md rounded-lg border text-left flex items-center justify-between transition-colors duration-state-change ${
-                          isSelected
+                        className={`w-full p-gutter-md rounded-lg border text-left flex items-center justify-between transition-colors duration-state-change ${isSelected
                             ? 'border-2 border-primary bg-surface-container'
                             : 'border-outline-variant bg-surface-card hover:bg-surface-container'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-gutter-md">
                           <Icon name={method.icon} className="text-title-md text-on-surface" />
@@ -285,9 +328,8 @@ export default function ComicDetailsPage() {
                           </div>
                         </div>
                         <span
-                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                            isSelected ? 'border-primary bg-primary' : 'border-outline-variant'
-                          }`}
+                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'border-primary bg-primary' : 'border-outline-variant'
+                            }`}
                         >
                           {isSelected && <span className="w-2 h-2 rounded-full bg-on-primary" />}
                         </span>

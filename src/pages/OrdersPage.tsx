@@ -5,7 +5,7 @@ import PageMain from '../components/layout/PageMain';
 import Icon from '../components/ui/Icon';
 import Badge from '../components/ui/Badge';
 import Tabs from '../components/ui/Tabs';
-import { ORDERS } from '../data/orders';
+import { useOrders } from '../context/OrdersContext';
 import type { Order, OrderStatus } from '../types';
 
 type OrderTab = 'active' | 'history';
@@ -20,13 +20,14 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
 
 export default function OrdersPage() {
   const navigate = useNavigate();
+  const { orders } = useOrders();
   const [tab, setTab] = useState<OrderTab>('active');
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(
-    ORDERS.find((o) => o.status !== 'delivered')?.id ?? null
+    orders.find((o) => o.status !== 'delivered')?.id ?? null
   );
 
-  const activeOrders = ORDERS.filter((o) => o.status !== 'delivered');
-  const historyOrders = ORDERS.filter((o) => o.status === 'delivered');
+  const activeOrders = orders.filter((o) => o.status !== 'delivered');
+  const historyOrders = orders.filter((o) => o.status === 'delivered');
 
   const displayedOrders = tab === 'active' ? activeOrders : historyOrders;
 
