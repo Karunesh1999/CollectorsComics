@@ -41,6 +41,15 @@ export default function MarketplacePage() {
   const [category, setCategory] = useState<Category>('all');
   const [tab, setTab] = useState<Collection>('featured');
   const [sort, setSort] = useState<Sort>('featured');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  const hasActiveFilters = category !== 'all' || sort !== 'featured' || query.trim() !== '';
+
+  const resetFilters = () => {
+    setCategory('all');
+    setQuery('');
+    setSort('featured');
+  };
 
   const listings = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -57,26 +66,22 @@ export default function MarketplacePage() {
     return result;
   }, [query, category, tab, sort]);
 
-  const cycleSort = () => {
-    const i = SORTS.findIndex((s) => s.value === sort);
-    setSort(SORTS[(i + 1) % SORTS.length].value);
-  };
-
   return (
     <>
       <Header>
         <h1 className="font-headline text-headline-md text-on-surface">Marketplace</h1>
-        <div className="flex items-center gap-gutter-sm">
-          <IconButton icon="swap_vert" label="Sort listings" onClick={cycleSort} />
+        <div className="relative flex items-center">
           <IconButton
             icon="tune"
-            label="Reset filters"
-            onClick={() => {
-              setCategory('all');
-              setQuery('');
-              setSort('featured');
-            }}
+            label="Filter and sort listings"
+            onClick={() => setIsFilterOpen(true)}
           />
+          {hasActiveFilters && (
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-on-surface pointer-events-none"
+            />
+          )}
         </div>
       </Header>
 
@@ -130,6 +135,71 @@ export default function MarketplacePage() {
           )}
         </section>
       </PageMain>
+
+      {/* Filter & Sort Bottom Sheet */}
+      {isFilterOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
+          onClick={() => setIsFilterOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter and sort options"
+        >
+          <div
+            className="w-full max-w-md rounded-t-2xl bg-surface-card p-page-margin flex flex-col gap-gutter-lg shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+              <h2 className="font-headline text-title-md text-on-surface">Filter &amp; Sort</h2>
+              <IconButton icon="close" label="Close filters" onClick={() => setIsFilterOpen(false)} />
+            </div>
+
+            {/* Sort By Section */}
+            <div className="flex flex-col gap-gutter-sm">
+              <h3 className="font-label text-label-md text-on-surface-variant">Sort By</h3>
+              <div className="flex flex-wrap gap-gutter-sm">
+                {SORTS.map((s) => (
+                  <Chip key={s.value} active={sort === s.value} onClick={() => setSort(s.value)}>
+                    {s.label}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            {/* Category / Era Section */}
+            <div className="flex flex-col gap-gutter-sm">
+              <h3 className="font-label text-label-md text-on-surface-variant">Category &amp; Condition</h3>
+              <div className="flex flex-wrap gap-gutter-sm">
+                {CATEGORIES.map((c) => (
+                  <Chip key={c.value} active={category === c.value} onClick={() => setCategory(c.value)}>
+                    {c.label}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <button
+                type="button"
+                onClick={resetFilters}
+                disabled={!hasActiveFilters}
+                className="flex-1 py-gutter-md rounded border border-outline-variant font-label text-label-md text-on-surface disabled:opacity-40"
+              >
+                Reset All
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFilterOpen(false)}
+                className="flex-1 py-gutter-md rounded bg-on-surface text-surface-card font-label text-label-md"
+              >
+                Show {listings.length} {listings.length === 1 ? 'Result' : 'Results'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
