@@ -97,9 +97,7 @@ export default function OrdersPage() {
                         <Badge tone={isDelivered ? 'primary' : 'warning'}>
                           {STATUS_LABEL[order.status]}
                         </Badge>
-                        <span className="font-body text-body-xs text-on-surface-variant tabular-nums">
-                          #{order.orderNumber}
-                        </span>
+                        
                       </div>
 
                       <h2 className="font-headline text-title-md text-on-surface">

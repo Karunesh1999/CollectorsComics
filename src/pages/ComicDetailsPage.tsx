@@ -358,7 +358,7 @@ export default function ComicDetailsPage() {
                 <div className="flex flex-col gap-1">
                   <h2 className="font-headline text-title-lg text-on-surface">Order Confirmed!</h2>
                   <p className="font-body text-body-md text-on-surface-variant">
-                    Aapka order successfully place ho gaya hai.
+                    Your order is successfully placed.
                   </p>
                 </div>
 
