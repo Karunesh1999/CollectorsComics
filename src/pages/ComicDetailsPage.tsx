@@ -13,13 +13,28 @@ import { ERA_LABELS, formatPrice, gradeTone } from '../utils/format';
 const secondaryBtn =
   'py-gutter-md px-gutter-md rounded-md bg-surface-card border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change';
 
+const SHIPPING_COST = 14.5;
+
+const PAYMENT_METHODS = [
+  { id: 'card', label: 'Credit / Debit Card', desc: 'Visa, Mastercard, RuPay', icon: 'credit_card' },
+  { id: 'upi', label: 'UPI', desc: 'Google Pay, PhonePe, Paytm', icon: 'account_balance_wallet' },
+  { id: 'cod', label: 'Cash on Delivery', desc: 'Pay when your comic arrives', icon: 'payments' },
+] as const;
+
 export default function ComicDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const comic = getComic(id);
   const { isFavorite, toggleFavorite, isSaved, toggleSaved } = useWatchlist();
+
   const [selected, setSelected] = useState(0);
   const [zoomed, setZoomed] = useState(false);
+
+  // Buy Now & Checkout states
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [paymentType, setPaymentType] = useState<string | null>(null);
+  const [orderConfirmed, setOrderConfirmed] = useState(false);
+  const [orderId, setOrderId] = useState('');
 
   if (!comic) {
     return (
@@ -35,6 +50,8 @@ export default function ComicDetailsPage() {
   const gallery = [comic.image, IMAGES.crystal, IMAGES.batman];
   const cover = gallery[selected];
   const saved = isSaved(comic.id);
+  const totalAmount = comic.price + SHIPPING_COST;
+
   const specs: [string, string][] = [
     ['Series', comic.title],
     ['Issue Number', comic.issue],
@@ -43,6 +60,27 @@ export default function ComicDetailsPage() {
     ['Status', comic.graded ? `Graded (${comic.grade})` : `Raw (${comic.grade.replace('Raw ', '')})`],
     ['Cert Number', comic.certNumber ?? '—'],
   ];
+
+  const handleOpenCheckout = () => {
+    setPaymentType(null);
+    setOrderConfirmed(false);
+    setCheckoutOpen(true);
+  };
+
+  const handleCloseCheckout = () => {
+    setCheckoutOpen(false);
+    setPaymentType(null);
+    setOrderConfirmed(false);
+  };
+
+  const handleConfirmOrder = () => {
+    const randomId = `CC-${Math.floor(100000 + Math.random() * 900000)}`;
+    setOrderId(randomId);
+    setOrderConfirmed(true);
+  };
+
+  const selectedMethodLabel =
+    PAYMENT_METHODS.find((m) => m.id === paymentType)?.label ?? '';
 
   return (
     <>
@@ -56,7 +94,11 @@ export default function ComicDetailsPage() {
             active={isFavorite(comic.id)}
             onClick={() => toggleFavorite(comic.id)}
           />
-          <IconButton icon="share" label="Share comic" onClick={() => navigator.share?.({ title: comic.title, url: location.href }).catch(() => undefined)} />
+          <IconButton
+            icon="share"
+            label="Share comic"
+            onClick={() => navigator.share?.({ title: comic.title, url: location.href }).catch(() => undefined)}
+          />
         </div>
       </Header>
 
@@ -122,6 +164,7 @@ export default function ComicDetailsPage() {
         <section aria-label="Purchase actions" className="flex flex-col gap-gutter-sm">
           <button
             type="button"
+            onClick={handleOpenCheckout}
             className="w-full py-gutter-md px-gutter-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change"
           >
             Buy Now — {formatPrice(comic.price)}
@@ -175,6 +218,141 @@ export default function ComicDetailsPage() {
           </Link>
         </section>
       </PageMain>
+
+      {/* Buy Now Checkout Modal */}
+      {checkoutOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Checkout"
+          className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-gutter-md"
+          onClick={handleCloseCheckout}
+        >
+          <div
+            className="w-full max-w-md bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {!orderConfirmed ? (
+              <>
+                {/* Modal Header */}
+                <div className="flex items-center justify-between">
+                  <h2 className="font-headline text-title-md text-on-surface">Select Payment Type</h2>
+                  <button
+                    type="button"
+                    aria-label="Close checkout"
+                    onClick={handleCloseCheckout}
+                    className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface"
+                  >
+                    <Icon name="close" className="text-body-md" />
+                  </button>
+                </div>
+
+                {/* Order Summary */}
+                <div className="bg-surface-container rounded-lg p-gutter-md flex items-center justify-between">
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <span className="font-title text-title-sm text-on-surface truncate">
+                      {comic.title} {comic.issue}
+                    </span>
+                    <span className="font-body text-body-sm text-on-surface-variant">
+                      Includes $14.50 insured shipping
+                    </span>
+                  </div>
+                  <span className="font-headline text-title-md text-on-surface tabular-nums shrink-0">
+                    {formatPrice(totalAmount)}
+                  </span>
+                </div>
+
+                {/* Payment Options */}
+                <div className="flex flex-col gap-gutter-sm">
+                  {PAYMENT_METHODS.map((method) => {
+                    const isSelected = paymentType === method.id;
+                    return (
+                      <button
+                        key={method.id}
+                        type="button"
+                        onClick={() => setPaymentType(method.id)}
+                        className={`w-full p-gutter-md rounded-lg border text-left flex items-center justify-between transition-colors duration-state-change ${
+                          isSelected
+                            ? 'border-2 border-primary bg-surface-container'
+                            : 'border-outline-variant bg-surface-card hover:bg-surface-container'
+                        }`}
+                      >
+                        <div className="flex items-center gap-gutter-md">
+                          <Icon name={method.icon} className="text-title-md text-on-surface" />
+                          <div className="flex flex-col">
+                            <span className="font-title text-title-sm text-on-surface">{method.label}</span>
+                            <span className="font-body text-body-sm text-on-surface-variant">{method.desc}</span>
+                          </div>
+                        </div>
+                        <span
+                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                            isSelected ? 'border-primary bg-primary' : 'border-outline-variant'
+                          }`}
+                        >
+                          {isSelected && <span className="w-2 h-2 rounded-full bg-on-primary" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Confirm Order Button (appears after selecting payment type) */}
+                {paymentType && (
+                  <button
+                    type="button"
+                    onClick={handleConfirmOrder}
+                    className="w-full py-gutter-md px-gutter-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change"
+                  >
+                    Confirm Order — {formatPrice(totalAmount)}
+                  </button>
+                )}
+              </>
+            ) : (
+              /* Order Confirmed View */
+              <div className="flex flex-col items-center text-center gap-gutter-md py-gutter-sm">
+                <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary">
+                  <Icon name="check_circle" className="text-headline-md" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <h2 className="font-headline text-title-lg text-on-surface">Order Confirmed!</h2>
+                  <p className="font-body text-body-md text-on-surface-variant">
+                    Aapka order successfully place ho gaya hai.
+                  </p>
+                </div>
+
+                <div className="w-full bg-surface-container rounded-lg p-gutter-md flex flex-col gap-gutter-xs text-left">
+                  <div className="flex justify-between font-body text-body-sm">
+                    <span className="text-on-surface-variant">Order ID</span>
+                    <span className="font-title text-on-surface tabular-nums">{orderId}</span>
+                  </div>
+                  <div className="flex justify-between font-body text-body-sm">
+                    <span className="text-on-surface-variant">Item</span>
+                    <span className="font-title text-on-surface truncate max-w-[180px]">
+                      {comic.title} {comic.issue}
+                    </span>
+                  </div>
+                  <div className="flex justify-between font-body text-body-sm">
+                    <span className="text-on-surface-variant">Payment Method</span>
+                    <span className="font-title text-on-surface">{selectedMethodLabel}</span>
+                  </div>
+                  <div className="flex justify-between font-body text-body-sm pt-gutter-xs border-t border-outline-variant">
+                    <span className="text-on-surface-variant">Total Paid</span>
+                    <span className="font-title text-on-surface tabular-nums">{formatPrice(totalAmount)}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCloseCheckout}
+                  className="w-full py-gutter-md px-gutter-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change"
+                >
+                  Done
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Zoom modal */}
       {zoomed && (
