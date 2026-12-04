@@ -55,7 +55,7 @@ export default function AuctionsPage() {
                   </div>
                 </div>
                 <Link
-                  to="/marketplace"
+                  to={`/auctions/${a.id}`}
                   className="w-full inline-flex items-center justify-center py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change"
                 >
                   View Auction

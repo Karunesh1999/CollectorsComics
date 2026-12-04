@@ -11,6 +11,15 @@ export const FEATURED_AUCTIONS: AuctionEvent[] = [
     status: 'Live Now',
     statusTone: 'primary',
     closesIn: '2d 14h 22m',
+    currentBid: 780,
+    minIncrement: 25,
+    views: 342,
+    bidsCount: 14,
+    bidHistory: [
+      { id: 'b1', bidder: 'SlabHunter99', amount: 780, time: '3 mins ago' },
+      { id: 'b2', bidder: 'MutantCollector', amount: 755, time: '18 mins ago' },
+      { id: 'b3', bidder: 'SilverAgeKing', amount: 730, time: '1 hour ago' },
+    ],
   },
   {
     id: 'golden-precode',
@@ -21,6 +30,15 @@ export const FEATURED_AUCTIONS: AuctionEvent[] = [
     status: 'Ending Soon',
     statusTone: 'warning',
     closesIn: '05h 40m',
+    currentBid: 620,
+    minIncrement: 20,
+    views: 198,
+    bidsCount: 11,
+    bidHistory: [
+      { id: 'b4', bidder: 'PreCodeFan', amount: 620, time: '5 mins ago' },
+      { id: 'b5', bidder: 'VintageVault', amount: 600, time: '22 mins ago' },
+      { id: 'b6', bidder: 'MysteryReads', amount: 580, time: '45 mins ago' },
+    ],
   },
 ];
 

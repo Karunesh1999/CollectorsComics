@@ -18,6 +18,14 @@ export interface Comic {
   certNumber?: string;
 }
 
+export interface BidEntry {
+  id: string;
+  bidder: string;
+  amount: number;
+  time: string;
+  isUser?: boolean;
+}
+
 export interface AuctionEvent {
   id: string;
   title: string;
@@ -27,6 +35,11 @@ export interface AuctionEvent {
   status: string;
   statusTone: 'primary' | 'warning';
   closesIn: string;
+  currentBid: number;
+  minIncrement: number;
+  views: number;
+  bidsCount: number;
+  bidHistory: BidEntry[];
 }
 
 export interface AuctionLot {
