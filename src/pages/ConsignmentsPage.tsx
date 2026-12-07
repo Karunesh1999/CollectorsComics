@@ -4,6 +4,7 @@ import Header from '../components/layout/Header';
 import PageMain from '../components/layout/PageMain';
 import Icon from '../components/ui/Icon';
 import Badge from '../components/ui/Badge';
+import Select from '../components/ui/Select';
 import { getImage } from '../data/images';
 
 const CONSIGNMENT_TIERS = [
@@ -37,7 +38,18 @@ const PROCESS_STEPS = [
   { step: 4, title: 'Get Paid', description: 'Receive payment once your items are verified and sold' },
 ];
 
-const MOCK_CONSIGNMENTS = [
+interface ConsignmentItem {
+  id: string;
+  title: string;
+  grade: string;
+  status: 'under_review' | 'listed' | 'sold';
+  submittedDate: string;
+  image: string;
+  listedPrice?: number;
+  soldPrice?: number;
+}
+
+const MOCK_CONSIGNMENTS: ConsignmentItem[] = [
   { id: 'c1', title: 'Amazing Spider-Man #300', grade: 'CGC 9.8', status: 'under_review', submittedDate: '2 days ago', image: getImage('marketplace', 49) },
   { id: 'c2', title: 'X-Men #1', grade: 'CGC 9.6', status: 'listed', listedPrice: 2500, submittedDate: '1 week ago', image: getImage('featured_auction', 30) },
   { id: 'c3', title: 'Batman #1', grade: 'CGC 9.4', status: 'sold', soldPrice: 1800, submittedDate: '2 weeks ago', image: getImage('marketplace', 1) },
@@ -46,6 +58,33 @@ const MOCK_CONSIGNMENTS = [
 export default function ConsignmentsPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'how-it-works' | 'my-consignments'>('how-it-works');
+  const [consignments, setConsignments] = useState<ConsignmentItem[]>(MOCK_CONSIGNMENTS);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [comicTitle, setComicTitle] = useState('');
+  const [grade, setGrade] = useState('CGC 9.8');
+  const [tier, setTier] = useState('Premium');
+
+  const handleSubmitConsignment = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = comicTitle.trim();
+    if (!trimmed) return;
+
+    const newConsignment: ConsignmentItem = {
+      id: `c-${Date.now()}`,
+      title: trimmed,
+      grade,
+      status: 'under_review',
+      submittedDate: 'Just now',
+      image: getImage('marketplace', (consignments.length % 5) + 1),
+    };
+
+    setConsignments((prev) => [newConsignment, ...prev]);
+    setComicTitle('');
+    setGrade('CGC 9.8');
+    setTier('Premium');
+    setIsModalOpen(false);
+    setActiveTab('my-consignments');
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -118,6 +157,7 @@ export default function ConsignmentsPage() {
               </div>
               <button
                 type="button"
+                onClick={() => setIsModalOpen(true)}
                 className="w-full py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary"
               >
                 Start Consignment
@@ -186,7 +226,7 @@ export default function ConsignmentsPage() {
         ) : (
           /* My Consignments Tab */
           <section aria-label="My consignment items" className="flex flex-col gap-gutter-sm">
-            {MOCK_CONSIGNMENTS.length === 0 ? (
+            {consignments.length === 0 ? (
               <div className="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg text-center flex flex-col items-center gap-gutter-sm">
                 <Icon name="inventory_2" className="text-3xl text-on-surface-variant" />
                 <p className="font-body text-body-md text-on-surface-variant">No consignments yet.</p>
@@ -198,7 +238,7 @@ export default function ConsignmentsPage() {
                 </button>
               </div>
             ) : (
-              MOCK_CONSIGNMENTS.map((item) => (
+              consignments.map((item) => (
                 <article
                   key={item.id}
                   className="bg-surface-card border border-outline-variant rounded-xl p-gutter-md flex items-start gap-gutter-md"
@@ -234,6 +274,89 @@ export default function ConsignmentsPage() {
           </section>
         )}
       </PageMain>
+
+      {isModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="consign-modal-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4"
+        >
+          <div className="no-scrollbar w-full max-w-md bg-surface-card border border-outline-variant rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 shadow-xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 id="consign-modal-title" className="font-headline text-lg text-on-surface">
+                Start Consignment
+              </h2>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <Icon name="close" className="text-xl" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitConsignment} className="flex flex-col gap-3">
+              <div>
+                <label htmlFor="consign-title" className="block font-label text-xs text-on-surface-variant mb-1">
+                  Comic Title & Issue *
+                </label>
+                <input
+                  id="consign-title"
+                  type="text"
+                  required
+                  value={comicTitle}
+                  onChange={(e) => setComicTitle(e.target.value)}
+                  placeholder="e.g. Amazing Spider-Man #300"
+                  className="w-full px-3 py-2 rounded-lg bg-surface border border-outline-variant text-on-surface font-body text-sm focus:outline-none focus:border-on-surface"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="consign-grade" className="block font-label text-xs text-on-surface-variant mb-1">
+                  Grade / Service
+                </label>
+                <Select
+                  id="consign-grade"
+                  value={grade}
+                  onChange={setGrade}
+                  options={[
+                    { value: 'CGC 9.8', label: 'CGC 9.8' },
+                    { value: 'CGC 9.6', label: 'CGC 9.6' },
+                    { value: 'CGC 9.4', label: 'CGC 9.4' },
+                    { value: 'CBCS 9.0', label: 'CBCS 9.0' },
+                    { value: 'Needs CGC Grading & Pressing', label: 'Needs CGC Grading & Pressing' },
+                  ]}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="consign-tier" className="block font-label text-xs text-on-surface-variant mb-1">
+                  Consignment Tier
+                </label>
+                <Select
+                  id="consign-tier"
+                  value={tier}
+                  onChange={setTier}
+                  options={[
+                    { value: 'Standard', label: 'Standard (15% fee)' },
+                    { value: 'Premium', label: 'Premium (20% fee)' },
+                    { value: 'Concierge', label: 'Concierge (25% fee)' },
+                  ]}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full mt-2 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm hover:bg-secondary transition-colors"
+              >
+                Submit Consignment
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -33,7 +33,7 @@ const MOCK_NOTIFICATIONS: Notification[] = [
     message: 'You\'ve been outbid on "X-Men #12". Current bid: $850. Place a new bid to stay in the race.',
     time: '4 hours ago',
     read: false,
-    actionUrl: '/auctions',
+    actionUrl: '/profile/bids',
   },
   {
     id: 'n3',
@@ -42,7 +42,7 @@ const MOCK_NOTIFICATIONS: Notification[] = [
     message: 'The "Spring Key Issue Showcase" auction ends in 2 hours. Don\'t miss out!',
     time: '6 hours ago',
     read: false,
-    actionUrl: '/auctions',
+    actionUrl: '/profile/bids',
   },
   {
     id: 'n4',
@@ -78,6 +78,7 @@ const MOCK_NOTIFICATIONS: Notification[] = [
     message: 'Start exploring thousands of graded comics and auctions. Happy collecting!',
     time: '1 week ago',
     read: true,
+    actionUrl: '/marketplace',
   },
 ];
 

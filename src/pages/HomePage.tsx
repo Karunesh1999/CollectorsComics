@@ -15,7 +15,15 @@ import { WEEKLY_LOTS } from '../data/auctions';
 import { IMAGES } from '../data/images';
 import logoImg from '../assets/images/logo.png';
 
-const CATEGORIES = ['All Comics', 'Golden Age', 'Silver Age', 'Bronze Age', 'Modern Age', 'Graded Comics', 'Raw Comics'];
+const CATEGORIES = [
+  { value: 'all', label: 'All Comics' },
+  { value: 'golden', label: 'Golden Age' },
+  { value: 'silver', label: 'Silver Age' },
+  { value: 'bronze', label: 'Bronze Age' },
+  { value: 'modern', label: 'Modern Age' },
+  { value: 'graded', label: 'Graded Comics' },
+  { value: 'raw', label: 'Raw Comics' },
+];
 
 const primaryBtn =
   'inline-flex items-center justify-center rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change';
@@ -90,9 +98,13 @@ export default function HomePage() {
         <section aria-label="Comic categories" className="flex flex-col gap-gutter-md">
           <SectionHeader title="Browse by Era & Type" linkLabel="See all" to="/marketplace" />
           <div className="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs -mx-page-margin px-page-margin [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            {CATEGORIES.map((label, i) => (
-              <Link key={label} to="/marketplace" className="shrink-0">
-                <Chip active={i === 0}>{label}</Chip>
+            {CATEGORIES.map((cat, i) => (
+              <Link
+                key={cat.value}
+                to={cat.value === 'all' ? '/marketplace' : `/marketplace?category=${cat.value}`}
+                className="shrink-0"
+              >
+                <Chip active={i === 0}>{cat.label}</Chip>
               </Link>
             ))}
           </div>
@@ -160,7 +172,7 @@ export default function HomePage() {
                 List in our marketplace or consign key issues to our Weekly and Featured Auctions.
               </p>
             </div>
-            <Link to="/profile" className={`w-full py-gutter-md px-gutter-lg ${primaryBtn}`}>
+            <Link to="/consignments" className={`w-full py-gutter-md px-gutter-lg ${primaryBtn}`}>
               Consign Now
             </Link>
           </article>

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import PageMain from '../components/layout/PageMain';
 import IconButton from '../components/ui/IconButton';
@@ -36,11 +37,22 @@ const SORTS: { value: Sort; label: string }[] = [
 ];
 
 export default function MarketplacePage() {
+  const [searchParams] = useSearchParams();
+  const initialCat = (searchParams.get('category') as Category | null) ?? 'all';
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<Category>('all');
+  const [category, setCategory] = useState<Category>(
+    CATEGORIES.some((c) => c.value === initialCat) ? initialCat : 'all'
+  );
   const [tab, setTab] = useState<Collection>('featured');
   const [sort, setSort] = useState<Sort>('featured');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  useEffect(() => {
+    const param = searchParams.get('category') as Category | null;
+    if (param && CATEGORIES.some((c) => c.value === param)) {
+      setCategory(param);
+    }
+  }, [searchParams]);
 
   const hasActiveFilters = category !== 'all' || sort !== 'featured' || tab !== 'featured' || query.trim() !== '';
 

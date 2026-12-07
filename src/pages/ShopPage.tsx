@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import PageMain from '../components/layout/PageMain';
@@ -16,6 +17,7 @@ const SHOP_LISTINGS = [
 
 export default function ShopPage() {
   const navigate = useNavigate();
+  const [activeSheet, setActiveSheet] = useState<'analytics' | 'earnings' | null>(null);
 
   const stats = [
     { label: 'Total Sales', value: '47', icon: 'shopping_cart' },
@@ -61,10 +63,10 @@ export default function ShopPage() {
           {/* Stats */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-3 sm:mt-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="bg-surface-card border border-outline-variant rounded-xl p-3 sm:p-4 flex flex-col items-center gap-1 sm:gap-1.5">
+              <div key={stat.label} className="bg-surface-card border border-outline-variant rounded-xl px-2 py-3 sm:p-4 flex flex-col items-center justify-center gap-1 sm:gap-1.5">
                 <Icon name={stat.icon} className="text-on-surface-variant text-xl" />
                 <span className="font-headline text-xl sm:text-2xl text-on-surface tabular-nums">{stat.value}</span>
-                <span className="font-label text-xs text-on-surface-variant text-center leading-tight">{stat.label}</span>
+                <span className="font-label text-[11px] sm:text-xs text-on-surface-variant text-center leading-tight whitespace-nowrap">{stat.label}</span>
               </div>
             ))}
           </div>
@@ -87,6 +89,7 @@ export default function ShopPage() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveSheet('analytics')}
               className="w-full px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between hover:bg-surface-container transition-colors"
             >
               <div className="flex items-center gap-3 sm:gap-4">
@@ -97,6 +100,7 @@ export default function ShopPage() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveSheet('earnings')}
               className="w-full px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between hover:bg-surface-container transition-colors"
             >
               <div className="flex items-center gap-3 sm:gap-4">
@@ -145,6 +149,125 @@ export default function ShopPage() {
           </div>
         </section>
       </PageMain>
+
+      {activeSheet && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="shop-sheet-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4"
+        >
+          <div className="no-scrollbar w-full max-w-md bg-surface-card border border-outline-variant rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 shadow-xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 id="shop-sheet-title" className="font-headline text-lg text-on-surface">
+                {activeSheet === 'analytics' ? 'Shop Analytics' : 'Shop Earnings'}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setActiveSheet(null)}
+                className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <Icon name="close" className="text-xl" />
+              </button>
+            </div>
+
+            {activeSheet === 'analytics' ? (
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-surface border border-outline-variant rounded-xl p-3">
+                    <span className="font-body text-xs text-on-surface-variant">Total Views</span>
+                    <div className="font-headline text-xl text-on-surface mt-0.5 tabular-nums">1,842</div>
+                    <span className="font-label text-[11px] text-success">+18% this week</span>
+                  </div>
+                  <div className="bg-surface border border-outline-variant rounded-xl p-3">
+                    <span className="font-body text-xs text-on-surface-variant">Total Saves</span>
+                    <div className="font-headline text-xl text-on-surface mt-0.5 tabular-nums">142</div>
+                    <span className="font-label text-[11px] text-success">+12% this week</span>
+                  </div>
+                  <div className="bg-surface border border-outline-variant rounded-xl p-3">
+                    <span className="font-body text-xs text-on-surface-variant">Conversion Rate</span>
+                    <div className="font-headline text-xl text-on-surface mt-0.5 tabular-nums">2.6%</div>
+                    <span className="font-body text-[11px] text-on-surface-variant">Last 30 days</span>
+                  </div>
+                  <div className="bg-surface border border-outline-variant rounded-xl p-3">
+                    <span className="font-body text-xs text-on-surface-variant">Avg. Sale Price</span>
+                    <div className="font-headline text-xl text-on-surface mt-0.5 tabular-nums">$385</div>
+                    <span className="font-body text-[11px] text-on-surface-variant">47 total sales</span>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="font-label text-xs text-on-surface-variant mb-2">Top Performing Listings</h3>
+                  <div className="bg-surface border border-outline-variant rounded-xl divide-y divide-outline-variant">
+                    {[
+                      { title: 'Amazing Spider-Man #300', views: 342, saves: 28 },
+                      { title: 'Uncanny X-Men #12', views: 215, saves: 15 },
+                      { title: 'Batman: Year One #404', views: 189, saves: 12 },
+                    ].map((item) => (
+                      <div key={item.title} className="px-3 py-2.5 flex items-center justify-between gap-2">
+                        <span className="font-body text-sm text-on-surface truncate">{item.title}</span>
+                        <span className="font-label text-xs text-on-surface-variant whitespace-nowrap">
+                          {item.views} views · {item.saves} saves
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                <div className="bg-primary-container/60 border border-primary/30 rounded-xl p-3.5 flex items-center justify-between">
+                  <div>
+                    <span className="font-body text-xs text-on-surface-variant">Available Balance</span>
+                    <div className="font-headline text-2xl text-on-surface tabular-nums">$1,240.00</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSheet(null)}
+                    className="px-4 py-2 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary transition-colors"
+                  >
+                    Withdraw
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-surface border border-outline-variant rounded-xl p-3">
+                    <span className="font-body text-xs text-on-surface-variant">Pending Payout</span>
+                    <div className="font-headline text-lg text-on-surface mt-0.5 tabular-nums">$780.00</div>
+                  </div>
+                  <div className="bg-surface border border-outline-variant rounded-xl p-3">
+                    <span className="font-body text-xs text-on-surface-variant">Lifetime Earnings</span>
+                    <div className="font-headline text-lg text-on-surface mt-0.5 tabular-nums">$18,095</div>
+                  </div>
+                </div>
+
+                <p className="font-body text-xs text-on-surface-variant bg-surface border border-outline-variant rounded-xl px-3 py-2">
+                  Marketplace sales have <strong className="text-on-surface">0% seller fees</strong>. Auction consignments carry a 5% fee (capped at $500).
+                </p>
+
+                <div>
+                  <h3 className="font-label text-xs text-on-surface-variant mb-2">Recent Payouts</h3>
+                  <div className="bg-surface border border-outline-variant rounded-xl divide-y divide-outline-variant">
+                    {[
+                      { label: 'X-Men #1 (Auction)', date: '1 week ago', amount: '+$2,375.00' },
+                      { label: 'Crystal Peak #4 (Marketplace)', date: '3 days ago', amount: '+$215.00' },
+                    ].map((tx) => (
+                      <div key={tx.label} className="px-3 py-2.5 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-body text-sm text-on-surface truncate">{tx.label}</div>
+                          <div className="font-body text-[11px] text-on-surface-variant">{tx.date}</div>
+                        </div>
+                        <span className="font-label text-sm text-success font-semibold whitespace-nowrap">{tx.amount}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

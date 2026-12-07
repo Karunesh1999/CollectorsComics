@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import PageMain from '../components/layout/PageMain';
@@ -21,6 +21,12 @@ function RowLink({ to, children }: { to: string; children: ReactNode }) {
 }
 
 export default function ProfilePage() {
+  const [profileName, setProfileName] = useState(USER.name);
+  const [profileEmail, setProfileEmail] = useState(USER.email);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [draftName, setDraftName] = useState(USER.name);
+  const [draftEmail, setDraftEmail] = useState(USER.email);
+
   return (
     <>
       <Header>
@@ -34,13 +40,21 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <img src={IMAGES.avatar} alt={USER.name} className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-outline-variant shrink-0" />
               <div className="min-w-0 flex flex-col gap-0.5">
-                <h2 className="font-headline text-lg sm:text-xl text-on-surface truncate">{USER.name}</h2>
-                <p className="font-body text-sm text-on-surface-variant truncate">{USER.email}</p>
+                <h2 className="font-headline text-lg sm:text-xl text-on-surface truncate">{profileName}</h2>
+                <p className="font-body text-sm text-on-surface-variant truncate">{profileEmail}</p>
               </div>
             </div>
-            <a href="#edit-profile" className="shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-surface-container text-on-surface font-label text-sm hover:bg-outline-variant transition-colors">
+            <button
+              type="button"
+              onClick={() => {
+                setDraftName(profileName);
+                setDraftEmail(profileEmail);
+                setIsEditOpen(true);
+              }}
+              className="shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-surface-container text-on-surface font-label text-sm hover:bg-outline-variant transition-colors"
+            >
               Edit
-            </a>
+            </button>
           </article>
         </section>
 
@@ -74,6 +88,74 @@ export default function ProfilePage() {
           </button>
         </section>
       </PageMain>
+
+      {isEditOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-profile-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4"
+        >
+          <div className="w-full max-w-md bg-surface-card border border-outline-variant rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <h2 id="edit-profile-title" className="font-headline text-lg text-on-surface">
+                Edit Profile
+              </h2>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setIsEditOpen(false)}
+                className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <Icon name="close" className="text-xl" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (draftName.trim()) setProfileName(draftName.trim());
+                if (draftEmail.trim()) setProfileEmail(draftEmail.trim());
+                setIsEditOpen(false);
+              }}
+              className="flex flex-col gap-3"
+            >
+              <div>
+                <label htmlFor="profile-name" className="block font-label text-xs text-on-surface-variant mb-1">
+                  Display Name
+                </label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  required
+                  value={draftName}
+                  onChange={(e) => setDraftName(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-surface border border-outline-variant text-on-surface font-body text-sm focus:outline-none focus:border-on-surface"
+                />
+              </div>
+              <div>
+                <label htmlFor="profile-email" className="block font-label text-xs text-on-surface-variant mb-1">
+                  Email Address
+                </label>
+                <input
+                  id="profile-email"
+                  type="email"
+                  required
+                  value={draftEmail}
+                  onChange={(e) => setDraftEmail(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-surface border border-outline-variant text-on-surface font-body text-sm focus:outline-none focus:border-on-surface"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full mt-2 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm hover:bg-secondary transition-colors"
+              >
+                Save Profile
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

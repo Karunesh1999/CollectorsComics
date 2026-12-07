@@ -37,6 +37,45 @@ export default function ComicDetailsPage() {
 
   // Buy Now & Checkout states
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactSent, setContactSent] = useState(false);
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${comic?.title ?? 'Comic'} ${comic?.issue ?? ''}`.trim(),
+          text: `Check out ${comic?.title ?? 'this comic'} ${comic?.issue ?? ''} on Collectors Comics`.trim(),
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const el = document.createElement('textarea');
+        el.value = shareUrl;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+      }
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
   const [paymentType, setPaymentType] = useState<string | null>(null);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [orderId, setOrderId] = useState('');
@@ -140,12 +179,18 @@ export default function ComicDetailsPage() {
             onClick={() => toggleFavorite(comic.id)}
           />
           <IconButton
-            icon="share"
+            icon={shareCopied ? 'check' : 'share'}
             label="Share comic"
-            onClick={() => navigator.share?.({ title: comic.title, url: location.href }).catch(() => undefined)}
+            onClick={handleShare}
           />
         </div>
       </Header>
+
+      {shareCopied && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-on-surface text-surface font-label text-xs shadow-md">
+          Link copied to clipboard
+        </div>
+      )}
 
       <PageMain>
         {/* Gallery */}
@@ -221,7 +266,14 @@ export default function ComicDetailsPage() {
             >
               {saved ? 'Saved in Watchlist' : 'Add to Watchlist'}
             </button>
-            <button type="button" className={secondaryBtn}>
+            <button
+              type="button"
+              onClick={() => {
+                setContactSent(false);
+                setContactOpen(true);
+              }}
+              className={secondaryBtn}
+            >
               Contact Seller
             </button>
           </div>
@@ -250,18 +302,111 @@ export default function ComicDetailsPage() {
 
         {/* Seller */}
         <section aria-label="Seller information" className="bg-surface-card border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-md">
-            <img src={IMAGES.avatar} alt="Metro Comic Vault" className="w-11 h-11 rounded-full object-cover border border-outline-variant" />
-            <div className="flex flex-col gap-0.5">
-              <span className="font-title text-title-sm text-on-surface">Metro Comic Vault</span>
-              <span className="font-body text-body-sm text-on-surface-variant">Verified Seller • 100% Positive</span>
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <img src={IMAGES.avatar} alt="Metro Comic Vault" className="w-11 h-11 rounded-full object-cover border border-outline-variant shrink-0" />
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="font-title text-title-sm text-on-surface truncate">Metro Comic Vault</span>
+              <span className="font-body text-body-sm text-on-surface-variant truncate">Verified Seller • 100% Positive</span>
             </div>
           </div>
-          <Link to="/marketplace" className="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface hover:bg-outline-variant">
+          <Link to="/marketplace" className="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface hover:bg-outline-variant whitespace-nowrap shrink-0">
             View Shop
           </Link>
         </section>
       </PageMain>
+
+      {/* Contact Seller Modal */}
+      {contactOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-seller-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4"
+        >
+          <div className="no-scrollbar w-full max-w-md bg-surface-card border border-outline-variant rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 shadow-xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-3">
+              <h2 id="contact-seller-title" className="font-headline text-lg text-on-surface">
+                Contact Seller
+              </h2>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setContactOpen(false)}
+                className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <Icon name="close" className="text-xl" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-outline-variant mb-4">
+              <img src={IMAGES.avatar} alt="Metro Comic Vault" className="w-10 h-10 rounded-full object-cover border border-outline-variant shrink-0" />
+              <div className="min-w-0">
+                <div className="font-title text-sm text-on-surface truncate">Metro Comic Vault</div>
+                <div className="font-body text-xs text-on-surface-variant">Verified Seller • Typically replies in 2h</div>
+              </div>
+            </div>
+
+            {contactSent ? (
+              <div className="flex flex-col items-center text-center gap-3 py-2">
+                <div className="w-12 h-12 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+                  <Icon name="check" className="text-2xl" />
+                </div>
+                <p className="font-body text-sm text-on-surface">
+                  Your message about <strong>{comic.title} {comic.issue}</strong> has been sent to Metro Comic Vault.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(false)}
+                  className="w-full py-2.5 rounded-full bg-primary text-on-primary font-label text-sm hover:bg-secondary transition-colors"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!contactMessage.trim()) return;
+                  setContactSent(true);
+                  setContactMessage('');
+                }}
+                className="flex flex-col gap-3"
+              >
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'Is the slab scratch-free?',
+                    'Can you share more photos?',
+                    'Open to offers?',
+                  ].map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => setContactMessage(prompt)}
+                      className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label text-xs hover:bg-outline-variant transition-colors"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  rows={3}
+                  required
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  placeholder={`Ask Metro Comic Vault about ${comic.title} ${comic.issue}...`}
+                  className="w-full px-3 py-2 rounded-lg bg-surface border border-outline-variant text-on-surface font-body text-sm focus:outline-none focus:border-on-surface resize-none"
+                />
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-full bg-primary text-on-primary font-label text-sm hover:bg-secondary transition-colors"
+                >
+                  Send Message
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Buy Now Checkout Modal */}
       {checkoutOpen && (
