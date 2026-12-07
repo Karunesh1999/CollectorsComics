@@ -183,62 +183,66 @@ export default function NotificationsPage() {
             {displayedNotifications.map((notification) => (
               <article
                 key={notification.id}
-                className={`bg-surface-card border rounded-xl p-gutter-md flex items-start gap-gutter-md ${
-                  notification.read ? 'border-outline-variant' : 'border-primary'
+                className={`border rounded-2xl p-3.5 flex items-start gap-3 transition-colors ${
+                  notification.read
+                    ? 'bg-surface-card border-outline-variant'
+                    : 'bg-primary-container/15 border-primary/50'
                 }`}
               >
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                  notification.read ? 'bg-surface-container' : 'bg-primary/10'
+                  notification.read ? 'bg-surface-container' : 'bg-primary/15'
                 }`}>
-                  <Icon 
-                    name={NOTIFICATION_ICONS[notification.type]} 
-                    className={notification.read ? 'text-on-surface-variant' : 'text-primary'} 
+                  <Icon
+                    name={NOTIFICATION_ICONS[notification.type]}
+                    className={`text-lg ${notification.read ? 'text-on-surface-variant' : 'text-on-surface'}`}
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-gutter-xs">
-                    <h2 className="font-title text-title-sm text-on-surface">{notification.title}</h2>
-                    {!notification.read && (
-                      <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
-                    )}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0 pt-0.5">
+                      <h2 className="font-title text-sm font-semibold text-on-surface truncate">{notification.title}</h2>
+                      {!notification.read && (
+                        <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-0.5 shrink-0 -mt-1 -mr-1">
+                      {!notification.read && (
+                        <button
+                          type="button"
+                          onClick={() => markAsRead(notification.id)}
+                          aria-label="Mark as read"
+                          className="p-1 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+                        >
+                          <Icon name="check" className="text-base" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => deleteNotification(notification.id)}
+                        aria-label="Delete notification"
+                        className="p-1 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+                      >
+                        <Icon name="close" className="text-base" />
+                      </button>
+                    </div>
                   </div>
-                  <p className="font-body text-body-sm text-on-surface-variant pt-0.5 line-clamp-2">
+                  <p className="font-body text-xs text-on-surface-variant mt-0.5 leading-relaxed line-clamp-2">
                     {notification.message}
                   </p>
-                  <div className="flex items-center justify-between pt-gutter-xs">
-                    <span className="font-body text-body-xs text-on-surface-variant">
+                  <div className="flex items-center justify-between mt-2">
+                    <span className="font-body text-[11px] text-on-surface-variant">
                       {notification.time}
                     </span>
                     {notification.actionUrl && (
                       <button
                         type="button"
                         onClick={() => navigate(notification.actionUrl!)}
-                        className="font-label text-label-sm text-primary hover:underline"
+                        className="font-label text-xs font-semibold text-on-surface hover:text-primary transition-colors"
                       >
-                        View
+                        View →
                       </button>
                     )}
                   </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  {!notification.read && (
-                    <button
-                      type="button"
-                      onClick={() => markAsRead(notification.id)}
-                      aria-label="Mark as read"
-                      className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
-                    >
-                      <Icon name="check" className="text-body-sm" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => deleteNotification(notification.id)}
-                    aria-label="Delete notification"
-                    className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
-                  >
-                    <Icon name="close" className="text-body-sm" />
-                  </button>
                 </div>
               </article>
             ))}
