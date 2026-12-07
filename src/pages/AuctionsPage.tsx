@@ -19,7 +19,6 @@ export default function AuctionsPage() {
       <Header>
         <h1 className="font-headline text-headline-md text-on-surface">Auctions</h1>
         <div className="flex items-center gap-gutter-sm">
-          <IconButton icon="search" label="Search auctions" to="/marketplace" />
           <IconButton icon="notifications" label="Auction notifications" to="#notifications" dot />
         </div>
       </Header>

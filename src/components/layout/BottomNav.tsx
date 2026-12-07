@@ -26,10 +26,10 @@ export default function BottomNav() {
   const { pathname } = useLocation();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto px-3 pb-3 pointer-events-none">
+    <div className="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto px-7 pb-3 pointer-events-none">
       <nav
         aria-label="Primary"
-        className="pointer-events-auto bg-surface-card/90 backdrop-blur-md border border-outline-variant/70 rounded-2xl shadow-lg px-1.5 py-1.5"
+        className="pointer-events-auto bg-surface-card/95 backdrop-blur-md border border-black/20 rounded-full shadow-[0_8px_24px_rgba(32,35,32,0.10)] px-2 py-2"
       >
         <div className="grid grid-cols-4 items-center gap-1">
           {ITEMS.map((item) => {
@@ -38,8 +38,9 @@ export default function BottomNav() {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
-                className={`group flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all duration-200 ${
+                className={`group flex items-center justify-center py-3 rounded-full transition-all duration-200 ${
                   active
                     ? 'bg-primary text-on-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/40'
@@ -52,9 +53,6 @@ export default function BottomNav() {
                     active ? 'scale-105' : 'group-hover:scale-105'
                   }`}
                 />
-                <span className={`font-label text-[11px] leading-tight ${active ? 'font-semibold' : 'font-medium'}`}>
-                  {item.label}
-                </span>
               </Link>
             );
           })}

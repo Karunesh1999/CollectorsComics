@@ -28,12 +28,14 @@ export default function HomePage() {
   return (
     <>
       <Header>
-        <div className="flex items-center gap-gutter-sm">
-          <img src={logoImg} alt="Collectors Comics logo" className="w-8 h-8 object-contain" />
-          <span className="font-headline text-title-md text-on-surface tracking-tight">Collectors Comics</span>
+        <div className="inline-flex items-center gap-gutter-sm bg-primary text-on-primary rounded-full pl-1.5 pr-3.5 py-1 shadow-sm">
+          <div className="w-7 h-7 rounded-full bg-surface-card flex items-center justify-center p-1 shrink-0">
+            <img src={logoImg} alt="Collectors Comics logo" className="w-full h-full object-contain" />
+          </div>
+          <span className="font-headline text-title-md tracking-tight">Collectors Comics</span>
         </div>
         <div className="flex items-center gap-gutter-sm">
-          <IconButton icon="notifications" label="Notifications" to="#notifications" dot />
+          <IconButton icon="notifications" label="Notifications" to="/notifications" dot />
         </div>
       </Header>
 

@@ -104,7 +104,7 @@ export default function ListingsPage() {
                   alt={`${listing.title} ${listing.issue}`}
                   className="w-16 sm:w-20 aspect-[2/3] object-cover rounded-lg border border-outline-variant shrink-0"
                 />
-                <div className="flex-1 min-w-0 flex flex-col gap-1.5 sm:gap-2">
+                <div className="flex-1 min-w-0 flex flex-col gap-1 sm:gap-1.5">
                   <div className="flex items-center justify-between gap-2">
                     {tab === 'sold' ? (
                       <Badge tone="primary">{listing.status.toUpperCase()}</Badge>
@@ -143,16 +143,18 @@ export default function ListingsPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center flex-wrap gap-2 sm:gap-4 pt-1 text-on-surface-variant">
+                  <div className="flex items-center justify-between gap-3 pt-0.5 text-on-surface-variant">
                     {tab === 'active' && (
                       <>
-                        <span className="font-body text-xs sm:text-sm flex items-center gap-1">
-                          <Icon name="visibility" className="text-sm" /> {listing.views} views
-                        </span>
-                        <span className="font-body text-xs sm:text-sm flex items-center gap-1">
-                          <Icon name="bookmark_border" className="text-sm" /> {listing.saves} saves
-                        </span>
-                        <span className="font-body text-xs sm:text-sm">{listing.listedDate}</span>
+                        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                          <span className="font-body text-[11px] sm:text-sm flex items-center gap-1 whitespace-nowrap">
+                            <Icon name="visibility" className="text-[13px] sm:text-sm" /> {listing.views} views
+                          </span>
+                          <span className="font-body text-[11px] sm:text-sm flex items-center gap-1 whitespace-nowrap">
+                            <Icon name="bookmark_border" className="text-[13px] sm:text-sm" /> {listing.saves} saves
+                          </span>
+                        </div>
+                        <span className="font-body text-[11px] sm:text-sm whitespace-nowrap shrink-0">{listing.listedDate}</span>
                       </>
                     )}
                     {tab === 'sold' && (
