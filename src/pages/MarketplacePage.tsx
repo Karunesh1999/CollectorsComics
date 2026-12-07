@@ -4,7 +4,6 @@ import PageMain from '../components/layout/PageMain';
 import IconButton from '../components/ui/IconButton';
 import Icon from '../components/ui/Icon';
 import Chip from '../components/ui/Chip';
-import Tabs from '../components/ui/Tabs';
 import ComicGridCard from '../components/comic/ComicGridCard';
 import { COMICS } from '../data/comics';
 import type { Collection, Era } from '../types';
@@ -43,10 +42,11 @@ export default function MarketplacePage() {
   const [sort, setSort] = useState<Sort>('featured');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const hasActiveFilters = category !== 'all' || sort !== 'featured' || query.trim() !== '';
+  const hasActiveFilters = category !== 'all' || sort !== 'featured' || tab !== 'featured' || query.trim() !== '';
 
   const resetFilters = () => {
     setCategory('all');
+    setTab('featured');
     setQuery('');
     setSort('featured');
   };
@@ -111,8 +111,6 @@ export default function MarketplacePage() {
         </section>
 
         <section aria-label="Marketplace collections" className="flex flex-col gap-gutter-md">
-          <Tabs tabs={TABS} value={tab} onChange={setTab} />
-
           <div className="flex items-center justify-between">
             <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
               Showing {listings.length} verified {listings.length === 1 ? 'listing' : 'listings'}
@@ -153,6 +151,18 @@ export default function MarketplacePage() {
             <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
               <h2 className="font-headline text-title-md text-on-surface">Filter &amp; Sort</h2>
               <IconButton icon="close" label="Close filters" onClick={() => setIsFilterOpen(false)} />
+            </div>
+
+            {/* Collection Section */}
+            <div className="flex flex-col gap-gutter-sm">
+              <h3 className="font-label text-label-md text-on-surface-variant">Collection</h3>
+              <div className="flex flex-wrap gap-gutter-sm">
+                {TABS.map((t) => (
+                  <Chip key={t.value} active={tab === t.value} onClick={() => setTab(t.value)}>
+                    {t.label}
+                  </Chip>
+                ))}
+              </div>
             </div>
 
             {/* Sort By Section */}

@@ -6,7 +6,7 @@ import { formatPrice, gradeTone } from '../../utils/format';
 export default function LotCard({ lot, className = '' }: { lot: AuctionLot; className?: string }) {
   return (
     <Link
-      to={`/comic/${lot.comicId}`}
+      to={`/auctions/${lot.id}`}
       className={`bg-surface-card border border-outline-variant rounded-lg p-gutter-sm flex flex-col gap-gutter-sm hover:border-outline transition-colors duration-state-change ${className}`}
     >
       <div className="relative w-full aspect-[2/3] rounded overflow-hidden bg-surface-container">

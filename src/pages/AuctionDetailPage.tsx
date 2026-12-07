@@ -5,14 +5,36 @@ import PageMain from '../components/layout/PageMain';
 import IconButton from '../components/ui/IconButton';
 import Icon from '../components/ui/Icon';
 import Badge from '../components/ui/Badge';
-import { FEATURED_AUCTIONS } from '../data/auctions';
+import { FEATURED_AUCTIONS, WEEKLY_LOTS } from '../data/auctions';
 import type { BidEntry } from '../types';
 
 export default function AuctionDetailPage() {
     const { auctionId } = useParams<{ auctionId: string }>();
     const navigate = useNavigate();
 
-    const auction = FEATURED_AUCTIONS.find((a) => String(a.id) === String(auctionId));
+    const featuredMatch = FEATURED_AUCTIONS.find((a) => String(a.id) === String(auctionId));
+    const weeklyLotMatch = WEEKLY_LOTS.find((l) => String(l.id) === String(auctionId));
+
+    const auction = featuredMatch ?? (weeklyLotMatch
+        ? {
+            id: weeklyLotMatch.id,
+            title: weeklyLotMatch.title,
+            description: `${weeklyLotMatch.grade} • Sunday Night Raw & Graded Weekly Lot`,
+            image: weeklyLotMatch.image,
+            status: 'Weekly Live',
+            statusTone: 'primary' as const,
+            lots: 1,
+            closesIn: weeklyLotMatch.timeLeft,
+            currentBid: weeklyLotMatch.currentBid,
+            minIncrement: 25,
+            views: 140 + weeklyLotMatch.bids * 9,
+            bidsCount: weeklyLotMatch.bids,
+            bidHistory: [
+                { id: 'w-1', bidder: 'collector_ny', amount: weeklyLotMatch.currentBid, time: '12m ago' },
+                { id: 'w-2', bidder: 'slab_hunter', amount: Math.max(25, weeklyLotMatch.currentBid - 25), time: '45m ago' },
+            ],
+        }
+        : undefined);
 
     const [currentBid, setCurrentBid] = useState<number>(auction?.currentBid ?? 100);
     const minIncrement = auction?.minIncrement ?? 25;
@@ -130,30 +152,33 @@ export default function AuctionDetailPage() {
                         </div>
 
                         {/* Live Stats: Current Bid, Total Bids, Views */}
-                        <div className="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-                            <div className="flex flex-col items-center p-2 rounded-lg bg-surface">
-                                <span className="font-body text-body-xs text-on-surface-variant">Current Bid</span>
-                                <span className="font-headline text-title-md text-on-surface tabular-nums">
+                        <div className="grid grid-cols-3 gap-2 pt-gutter-sm border-t border-outline-variant">
+                            <div className="flex flex-col items-center justify-center gap-0.5 px-2 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-center">
+                                <div className="flex items-center gap-1 text-on-surface-variant">
+                                    <Icon name="payments" className="text-body-sm shrink-0" />
+                                    <span className="font-label text-[11px] sm:text-body-xs whitespace-nowrap">Current Bid</span>
+                                </div>
+                                <span className="font-headline text-title-md text-on-surface font-semibold tabular-nums">
                                     ${currentBid.toLocaleString()}
                                 </span>
                             </div>
 
-                            <div className="flex flex-col items-center p-2 rounded-lg bg-surface">
+                            <div className="flex flex-col items-center justify-center gap-0.5 px-2 py-2.5 rounded-xl bg-surface border border-outline-variant/60 text-center">
                                 <div className="flex items-center gap-1 text-on-surface-variant">
-                                    <Icon name="gavel" className="text-body-sm" />
-                                    <span className="font-body text-body-xs">Bids</span>
+                                    <Icon name="gavel" className="text-body-sm shrink-0" />
+                                    <span className="font-label text-[11px] sm:text-body-xs whitespace-nowrap">Bids</span>
                                 </div>
-                                <span className="font-headline text-title-md text-on-surface tabular-nums">
+                                <span className="font-headline text-title-md text-on-surface font-semibold tabular-nums">
                                     {bidsCount}
                                 </span>
                             </div>
 
-                            <div className="flex flex-col items-center p-2 rounded-lg bg-surface">
+                            <div className="flex flex-col items-center justify-center gap-0.5 px-2 py-2.5 rounded-xl bg-surface border border-outline-variant/60 text-center">
                                 <div className="flex items-center gap-1 text-on-surface-variant">
-                                    <Icon name="visibility" className="text-body-sm" />
-                                    <span className="font-body text-body-xs">Views</span>
+                                    <Icon name="visibility" className="text-body-sm shrink-0" />
+                                    <span className="font-label text-[11px] sm:text-body-xs whitespace-nowrap">Views</span>
                                 </div>
-                                <span className="font-headline text-title-md text-on-surface tabular-nums">
+                                <span className="font-headline text-title-md text-on-surface font-semibold tabular-nums">
                                     {views}
                                 </span>
                             </div>

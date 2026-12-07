@@ -9,7 +9,7 @@ export default function Tabs<T extends string>({ tabs, value, onChange, size = '
   return (
     <div
       role="tablist"
-      className="grid gap-gutter-xs p-1 rounded bg-surface-container"
+      className="grid gap-1 p-1 rounded-xl bg-surface-card border border-outline-variant shadow-sm"
       style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >
       {tabs.map((t) => {
@@ -21,9 +21,13 @@ export default function Tabs<T extends string>({ tabs, value, onChange, size = '
             role="tab"
             aria-selected={active}
             onClick={() => onChange(t.value)}
-            className={`py-gutter-sm px-gutter-md rounded-sm text-on-surface font-label ${
+            className={`py-2 px-gutter-md rounded-lg font-label transition-all duration-200 ${
               size === 'lg' ? 'text-label-lg' : 'text-label-md'
-            } ${active ? 'bg-surface-card' : 'hover:bg-surface-card'}`}
+            } ${
+              active
+                ? 'bg-primary text-on-primary shadow-sm font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60'
+            }`}
           >
             {t.label}
           </button>

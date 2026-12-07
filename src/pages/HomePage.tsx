@@ -13,6 +13,7 @@ import LotCard from '../components/comic/LotCard';
 import { COMICS } from '../data/comics';
 import { WEEKLY_LOTS } from '../data/auctions';
 import { IMAGES } from '../data/images';
+import logoImg from '../assets/images/logo.png';
 
 const CATEGORIES = ['All Comics', 'Golden Age', 'Silver Age', 'Bronze Age', 'Modern Age', 'Graded Comics', 'Raw Comics'];
 
@@ -28,20 +29,11 @@ export default function HomePage() {
     <>
       <Header>
         <div className="flex items-center gap-gutter-sm">
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary font-headline text-title-sm">
-            CC
-          </span>
+          <img src={logoImg} alt="Collectors Comics logo" className="w-8 h-8 object-contain" />
           <span className="font-headline text-title-md text-on-surface tracking-tight">Collectors Comics</span>
         </div>
         <div className="flex items-center gap-gutter-sm">
           <IconButton icon="notifications" label="Notifications" to="#notifications" dot />
-          <Link
-            to="/profile"
-            aria-label="Profile"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full overflow-hidden border border-outline-variant bg-surface-card"
-          >
-            <img src={IMAGES.avatar} alt="Collector profile" className="w-full h-full object-cover" />
-          </Link>
         </div>
       </Header>
 

@@ -74,7 +74,7 @@ export default function AuctionsPage() {
               <p className="font-body text-body-sm text-on-surface-variant">310+ no-reserve and low-start collector lots.</p>
             </article>
             <div className="grid grid-cols-2 gap-gutter-md items-stretch">
-              {WEEKLY_LOTS.slice(0, 2).map((lot) => (
+              {WEEKLY_LOTS.map((lot) => (
                 <LotCard key={lot.id} lot={lot} className="h-full" />
               ))}
             </div>
