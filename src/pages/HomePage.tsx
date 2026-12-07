@@ -133,7 +133,7 @@ export default function HomePage() {
 
         {/* Weekly auctions */}
         <section aria-label="Weekly auctions" className="flex flex-col gap-gutter-md">
-          <SectionHeader title="Weekly Auctions" linkLabel="View All" to="/auctions" />
+          <SectionHeader title="Weekly Auctions" linkLabel="View All" to="/auctions?tab=weekly" />
           <div className="flex items-start gap-2.5 overflow-x-auto pb-gutter-xs -mx-page-margin px-page-margin [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {WEEKLY_LOTS.map((lot) => (
               <LotCard key={lot.id} lot={lot} className="w-32 shrink-0" />

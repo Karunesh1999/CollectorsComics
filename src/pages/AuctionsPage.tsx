@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import PageMain from '../components/layout/PageMain';
 import IconButton from '../components/ui/IconButton';
@@ -12,7 +12,18 @@ import { FEATURED_AUCTIONS, WEEKLY_LOTS } from '../data/auctions';
 type Mode = 'featured' | 'weekly';
 
 export default function AuctionsPage() {
-  const [mode, setMode] = useState<Mode>('featured');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialMode: Mode = searchParams.get('tab') === 'weekly' ? 'weekly' : 'featured';
+  const [mode, setMode] = useState<Mode>(initialMode);
+
+  useEffect(() => {
+    setMode(searchParams.get('tab') === 'weekly' ? 'weekly' : 'featured');
+  }, [searchParams]);
+
+  const handleModeChange = (nextMode: Mode) => {
+    setMode(nextMode);
+    setSearchParams(nextMode === 'weekly' ? { tab: 'weekly' } : {}, { replace: true });
+  };
 
   return (
     <>
@@ -27,7 +38,7 @@ export default function AuctionsPage() {
         <Tabs
           size="lg"
           value={mode}
-          onChange={setMode}
+          onChange={handleModeChange}
           tabs={[
             { value: 'featured', label: 'Featured Auctions' },
             { value: 'weekly', label: 'Weekly Auctions' },
