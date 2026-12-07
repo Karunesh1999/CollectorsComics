@@ -241,30 +241,36 @@ export default function ConsignmentsPage() {
               consignments.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-surface-card border border-outline-variant rounded-xl p-gutter-md flex items-start gap-gutter-md"
+                  className="bg-surface-card border border-outline-variant rounded-md p-3 sm:p-4 flex items-stretch gap-3 sm:gap-4 hover:border-outline transition-colors duration-state-change"
                 >
-                  <img src={item.image} alt={item.title} className="w-16 h-20 object-cover rounded border border-outline-variant shrink-0" />
-                  <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-                    <div className="flex items-center justify-between">
-                      {getStatusBadge(item.status)}
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-20 sm:w-24 aspect-[3/4] object-cover rounded-sm border border-outline-variant shrink-0 self-center bg-surface-container"
+                  />
+                  <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        {getStatusBadge(item.status)}
+                      </div>
+                      <h2 className="font-headline text-sm sm:text-base text-on-surface truncate mt-1">
+                        {item.title}
+                      </h2>
+                      <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                        <span className="font-body text-xs sm:text-sm text-on-surface-variant truncate">{item.grade}</span>
+                        {'soldPrice' in item && item.soldPrice && (
+                          <span className="font-headline text-base sm:text-lg text-primary tabular-nums shrink-0">
+                            ${item.soldPrice.toLocaleString()}
+                          </span>
+                        )}
+                        {'listedPrice' in item && item.listedPrice && (
+                          <span className="font-headline text-base sm:text-lg text-on-surface tabular-nums shrink-0">
+                            ${item.listedPrice.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <h2 className="font-headline text-title-md text-on-surface truncate">
-                      {item.title}
-                    </h2>
-                    <div className="flex items-center justify-between">
-                      <span className="font-body text-body-sm text-on-surface-variant">{item.grade}</span>
-                      {'soldPrice' in item && item.soldPrice && (
-                        <span className="font-headline text-title-md text-primary tabular-nums">
-                          ${item.soldPrice.toLocaleString()}
-                        </span>
-                      )}
-                      {'listedPrice' in item && item.listedPrice && (
-                        <span className="font-headline text-title-md text-on-surface tabular-nums">
-                          ${item.listedPrice.toLocaleString()}
-                        </span>
-                      )}
-                    </div>
-                    <span className="font-body text-body-xs text-on-surface-variant pt-1">
+                    <span className="font-body text-[11px] sm:text-xs text-on-surface-variant pt-2 border-t border-outline-variant/60">
                       Submitted {item.submittedDate}
                     </span>
                   </div>

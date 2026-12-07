@@ -7,7 +7,7 @@ export default function ComicListItem({ comic }: { comic: Comic }) {
   return (
     <Link
       to={`/comic/${comic.id}`}
-      className="bg-surface-card border border-outline-variant rounded-lg p-gutter-sm flex items-center gap-gutter-md hover:border-outline transition-colors duration-state-change"
+      className="bg-surface-card border border-outline-variant rounded-md p-gutter-sm flex items-center gap-gutter-md hover:border-outline transition-colors duration-state-change"
     >
       <img src={comic.image} alt={comic.title} className="w-16 aspect-[2/3] object-cover rounded-sm shrink-0" />
       <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">

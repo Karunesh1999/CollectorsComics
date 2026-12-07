@@ -201,67 +201,71 @@ export default function ListingsPage() {
             {displayedListings.map((listing) => (
               <article
                 key={listing.id}
-                className="bg-surface-card border border-outline-variant rounded-2xl p-3 sm:p-4 flex items-start gap-3 sm:gap-4"
+                className="bg-surface-card border border-outline-variant rounded-md p-3 sm:p-4 flex items-stretch gap-3 sm:gap-4 hover:border-outline transition-colors duration-state-change"
               >
                 <img
                   src={listing.image}
                   alt={`${listing.title} ${listing.issue}`}
-                  className="w-16 sm:w-20 aspect-[2/3] object-cover rounded-lg border border-outline-variant shrink-0"
+                  className="w-20 sm:w-24 aspect-[3/4] object-cover rounded-sm border border-outline-variant shrink-0 self-center bg-surface-container"
                 />
-                <div className="flex-1 min-w-0 flex flex-col gap-1 sm:gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    {tab === 'sold' ? (
-                      <Badge tone="primary">{listing.status.toUpperCase()}</Badge>
-                    ) : tab === 'drafts' ? (
-                      <Badge tone="warning">DRAFT</Badge>
-                    ) : (
-                      <Badge tone="success">LIVE</Badge>
-                    )}
-                    {tab !== 'sold' && (
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          aria-label="Edit listing"
-                          onClick={() => openEditModal(listing)}
-                          className="p-1.5 sm:p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
-                        >
-                          <Icon name="edit" className="text-lg" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="Delete listing"
-                          onClick={() => deleteListing(listing.id)}
-                          className="p-1.5 sm:p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
-                        >
-                          <Icon name="delete" className="text-lg" />
-                        </button>
-                      </div>
-                    )}
+                <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      {tab === 'sold' ? (
+                        <Badge tone="primary">{listing.status.toUpperCase()}</Badge>
+                      ) : tab === 'drafts' ? (
+                        <Badge tone="warning">DRAFT</Badge>
+                      ) : (
+                        <Badge tone="success">LIVE</Badge>
+                      )}
+                      {tab !== 'sold' && (
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            aria-label="Edit listing"
+                            onClick={() => openEditModal(listing)}
+                            className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+                          >
+                            <Icon name="edit" className="text-base sm:text-lg" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Delete listing"
+                            onClick={() => deleteListing(listing.id)}
+                            className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error transition-colors"
+                          >
+                            <Icon name="delete" className="text-base sm:text-lg" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <h2 className="font-headline text-sm sm:text-base text-on-surface truncate mt-1">
+                      {listing.title} {listing.issue}
+                    </h2>
+
+                    <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                      <span className="font-body text-xs sm:text-sm text-on-surface-variant truncate">
+                        {listing.grade} • {listing.publisher}
+                      </span>
+                      <span className="font-headline text-base sm:text-lg text-on-surface tabular-nums shrink-0">
+                        {formatPrice(listing.price)}
+                      </span>
+                    </div>
                   </div>
 
-                  <h2 className="font-headline text-base sm:text-lg text-on-surface truncate">
-                    {listing.title} {listing.issue}
-                  </h2>
-
-                  <div className="flex items-center justify-between">
-                    <span className="font-body text-sm text-on-surface-variant">{listing.grade} • {listing.publisher}</span>
-                    <span className="font-headline text-lg sm:text-xl text-on-surface tabular-nums">
-                      {formatPrice(listing.price)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 pt-0.5 text-on-surface-variant">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/60 text-on-surface-variant">
                     {tab === 'active' && (
                       <>
                         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-                          <span className="font-body text-[11px] sm:text-sm flex items-center gap-1 whitespace-nowrap">
+                          <span className="font-body text-[11px] sm:text-xs flex items-center gap-1 whitespace-nowrap">
                             <Icon name="visibility" className="text-[13px] sm:text-sm" /> {listing.views} views
                           </span>
-                          <span className="font-body text-[11px] sm:text-sm flex items-center gap-1 whitespace-nowrap">
+                          <span className="font-body text-[11px] sm:text-xs flex items-center gap-1 whitespace-nowrap">
                             <Icon name="bookmark_border" className="text-[13px] sm:text-sm" /> {listing.saves} saves
                           </span>
                         </div>
-                        <span className="font-body text-[11px] sm:text-sm whitespace-nowrap shrink-0">{listing.listedDate}</span>
+                        <span className="font-body text-[11px] sm:text-xs whitespace-nowrap shrink-0">{listing.listedDate}</span>
                       </>
                     )}
                     {tab === 'sold' && (
@@ -270,7 +274,7 @@ export default function ListingsPage() {
                     {tab === 'drafts' && (
                       <button
                         type="button"
-                        className="font-label text-sm text-primary hover:underline"
+                        className="font-label text-xs sm:text-sm text-primary hover:underline"
                       >
                         Publish Listing
                       </button>

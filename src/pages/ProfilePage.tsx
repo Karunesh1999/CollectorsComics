@@ -34,7 +34,7 @@ export default function ProfilePage() {
         <IconButton icon="settings" label="Account settings" to="/settings" />
       </Header>
 
-      <PageMain className="pb-8">
+      <PageMain className="pb-28">
         <section aria-label="Account overview" className="mb-6">
           <article className="bg-surface-card border border-outline-variant rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">

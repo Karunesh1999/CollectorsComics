@@ -31,9 +31,7 @@ const primaryBtn =
 export default function HomePage() {
   const [query, setQuery] = useState('');
   const recent = COMICS.filter((c) => c.collections.includes('recent') && c.id !== 'batman-404');
-  const popular = COMICS.filter((c) => c.collections.includes('popular')).slice(0, 2);
-
-  return (
+  const popular = COMICS.filter((c) => c.collections.includes('popular')).slice(0, 5); return (
     <>
       <Header>
         <div className="inline-flex items-center gap-gutter-sm bg-primary text-on-primary rounded-full pl-1.5 pr-3.5 py-1 shadow-sm">
@@ -136,9 +134,9 @@ export default function HomePage() {
         {/* Weekly auctions */}
         <section aria-label="Weekly auctions" className="flex flex-col gap-gutter-md">
           <SectionHeader title="Weekly Auctions" linkLabel="View All" to="/auctions" />
-          <div className="flex items-stretch gap-gutter-md overflow-x-auto pb-gutter-xs -mx-page-margin px-page-margin [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="flex items-start gap-2.5 overflow-x-auto pb-gutter-xs -mx-page-margin px-page-margin [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {WEEKLY_LOTS.map((lot) => (
-              <LotCard key={lot.id} lot={lot} className="w-44 shrink-0" />
+              <LotCard key={lot.id} lot={lot} className="w-32 shrink-0" />
             ))}
           </div>
         </section>
@@ -156,9 +154,9 @@ export default function HomePage() {
         {/* Popular */}
         <section aria-label="Popular collectibles" className="flex flex-col gap-gutter-md">
           <SectionHeader title="Popular Collectibles" linkLabel="Browse all" to="/marketplace" />
-          <div className="grid grid-cols-2 gap-gutter-md items-stretch">
+          <div className="flex items-stretch gap-2.5 overflow-x-auto pb-gutter-xs -mx-page-margin px-page-margin [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {popular.map((c) => (
-              <ComicGridCard key={c.id} comic={c} />
+              <ComicGridCard key={c.id} comic={c} className="w-32 shrink-0" />
             ))}
           </div>
         </section>
